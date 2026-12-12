@@ -16,6 +16,9 @@ portrait on the left, grouped system information on the right.
 
 Set `ASTRA_SIXEL=0` for older Windows Terminal versions or hosts that
 filter graphics. Set `ASTRA_SIXEL=1` to enable it in other Sixel terminals.
+To use the CMD preset (10 × 20 pixels per cell) even when the launcher omits
+`WT_SESSION`, put `{"sixel":true}` in `~/.pi/agent/pi-gpt-astra.json`.
+The environment variable takes precedence over the file.
 If a long startup listing pushes the header off screen, set
 `"quietStartup": "header"` in Pi settings.
 

@@ -68,7 +68,7 @@ export function frame(count, width = 10, height = 20) {
 
 /** Pi measures OSC as zero cells. Expand only complete, intact placeholders
  * at the terminal boundary, after Pi has clipped and positioned each row. */
-export function attachRaster(tui) {
+export function attachRaster(tui, measure = true) {
   const terminal = tui.terminal;
   const original = terminal.write;
   const id = 'astra-' + Math.random().toString(36).slice(2);
@@ -84,7 +84,7 @@ export function attachRaster(tui) {
     return original.call(terminal, data);
   }
   terminal.write = write;
-  const unsubscribe = tui.addInputListener?.(data => {
+  const unsubscribe = !measure ? undefined : tui.addInputListener?.(data => {
     const m = /^\x1b\[6;(\d+);(\d+)t$/.exec(data);
     if (m && +m[1] > 0 && +m[2] > 0) {
       height = +m[1]; width = +m[2];

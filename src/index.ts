@@ -1,7 +1,19 @@
+import { readFileSync } from 'node:fs';
+import { homedir } from 'node:os';
+import { join } from 'node:path';
 import type { ExtensionAPI } from '@earendil-works/pi-coding-agent';
 import { loadPortraits, renderWelcome } from './render.ts';
 import { readSystem } from './system.ts';
 import { attachRaster } from './sixel.mjs';
+
+function localSixel(): boolean | undefined {
+	try {
+		const dir = process.env.PI_CODING_AGENT_DIR || join(homedir(), '.pi', 'agent');
+		const config = JSON.parse(readFileSync(join(dir, 'pi-gpt-astra.json'), 'utf8'));
+		if (typeof config.sixel === 'boolean') return config.sixel;
+	} catch { /* Missing or invalid local preference: use terminal detection. */ }
+	return undefined;
+}
 
 export default function piGptAstra(pi: ExtensionAPI): void {
 	let dispose: (() => void) | undefined;
@@ -9,11 +21,12 @@ export default function piGptAstra(pi: ExtensionAPI): void {
 		if (ctx.mode !== 'tui') return;
 		try {
 			const portraits = loadPortraits();
-			const hd = process.env.ASTRA_SIXEL === '1' ||
-				(Boolean(process.env.WT_SESSION) && process.env.ASTRA_SIXEL !== '0' && !process.env.TMUX);
+			const override = process.env.ASTRA_SIXEL;
+			const forced = override === '1' ? true : override === '0' ? false : localSixel();
+			const hd = forced ?? (Boolean(process.env.WT_SESSION) && !process.env.TMUX);
 			ctx.ui.setHeader((tui) => {
 				dispose?.();
-				const raster = hd ? attachRaster(tui) : undefined;
+				const raster = hd ? attachRaster(tui, forced !== true) : undefined;
 				dispose = raster?.dispose;
 				return {
 					render(width: number): string[] {

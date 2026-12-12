@@ -39,5 +39,8 @@ assert.equal(sent.split('\x1bP').length - 1, 1);
 assert(!renderWelcome({cols:70, rows:24, shell:'Pi', data:sample, portraits, raster}).join('').includes(']777;'));
 raster.dispose();
 assert.equal(terminal.write, write);
+const preset = attachRaster({ terminal, addInputListener: () => assert.fail('CMD preset must skip size probing') }, false);
+assert.equal(preset.rows(17, 71)?.cols, 34);
+preset.dispose();
 console.log('Sixel: 17 rows, 34 columns, isolated row redraw and fallback ok');
 process.exitCode = failed === 0 ? 0 : 1;
