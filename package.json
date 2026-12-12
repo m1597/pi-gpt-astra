@@ -1,0 +1,23 @@
+{
+  "name": "pi-gpt-astra",
+  "version": "0.1.0",
+  "description": "Pixel-art welcome header for the Pi coding agent: transparent portrait on the left, grouped system info on the right.",
+  "type": "module",
+  "license": "MIT",
+  "keywords": ["pi-package", "pi-extension", "welcome", "ascii-art", "system-info"],
+  "files": ["src", "scripts", "assets", "README.md", "LICENSE"],
+  "pi": {
+    "extensions": ["./src/index.ts"]
+  },
+  "engines": {
+    "node": ">=22.19.0"
+  },
+  "scripts": {
+    "preview": "node --experimental-transform-types scripts/preview.ts",
+    "test": "node --experimental-transform-types scripts/test.ts"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/m1597/pi-gpt-astra.git"
+  }
+}
