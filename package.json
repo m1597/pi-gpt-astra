@@ -1,6 +1,6 @@
 {
   "name": "pi-gpt-astra",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Pixel-art welcome header for the Pi coding agent: transparent portrait on the left, grouped system info on the right.",
   "type": "module",
   "license": "MIT",

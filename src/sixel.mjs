@@ -73,11 +73,17 @@ export function attachRaster(tui, measure = true) {
   const original = terminal.write;
   const id = 'astra-' + Math.random().toString(36).slice(2);
   let width = 10, height = 20, active;
-  const token = new RegExp('\\x1b\\]777;' + id + ';([0-9-]+);(\\d+)\\x07( +)', 'g');
+  const token = new RegExp('\\x1b\\]777;' + id + ';([0-9-]+);(\\d+)\\x07( +)([^\\r\\n]*\\r\\n)?', 'g');
   function write(data) {
     if (active && typeof data === 'string' && data.includes(id)) {
-      data = data.replace(token, (_, key, row, spaces) => {
-        if (key !== active.key || spaces.length < active.cols || !active.strips[row]) return spaces;
+      data = data.replace(token, (_, key, row, spaces, tail = '') => {
+        if (key !== active.key || spaces.length < active.cols || !active.strips[row]) return spaces + tail;
+        // Pi replays the screen as CRLF text into scrollback on exit. A
+        // 20px strip occupies four 6px Sixel bands. At the bottom margin
+        // the last band can scroll the screen before Pi's own newline.
+        // Let CRLF reserve the next row first, then paint one row above it.
+        // Absolute-position TUI repaints have no CRLF and stay inline.
+        if (tail) return spaces + tail + '\x1b7\x1b[1A' + active.strips[row] + '\x1b8';
         return '\x1b7' + active.strips[row] + '\x1b8\x1b[' + active.cols + 'C' + spaces.slice(active.cols);
       });
     }

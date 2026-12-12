@@ -37,6 +37,20 @@ assert(sent.includes('╰─'));
 terminal.write(hd[4]);
 assert.equal(sent.split('\x1bP').length - 1, 1);
 assert(!renderWelcome({cols:70, rows:24, shell:'Pi', data:sample, portraits, raster}).join('').includes(']777;'));
+// Ctrl+C replay starts at the bottom margin. Every strip needs a spare
+// row for the final partial Sixel band, without adding a line to history.
+const replay = hd.join('\r\n') + '\r\n[Skill warnings]\r\n';
+terminal.write(replay);
+const paint = /\x1b7\x1b\[1A(\x1bP.*?\x1b\\)\x1b8/g;
+const strips = [...sent.matchAll(paint)];
+assert.deepEqual(strips.map(m => m[1]), frame(17)?.strips);
+for (const m of strips) assert.equal(sent.slice(m.index! - 2, m.index), '\r\n');
+assert.equal(sent.replace(paint, ''), replay.replace(/\x1b\]777;[^\x07]*\x07/g, ''));
+terminal.write('\x1b[2;1H' + hd[0] + '\x1b[3;1H' + hd[1]);
+assert.equal(sent.split('\x1b7\x1bP').length - 1, 2);
+assert(!sent.includes('\x1b[1A'));
+assert(!sent.includes('\n'));
+console.log('Ctrl+C scrollback: all 17 strips painted above the bottom margin');
 raster.dispose();
 assert.equal(terminal.write, write);
 const preset = attachRaster({ terminal, addInputListener: () => assert.fail('CMD preset must skip size probing') }, false);
