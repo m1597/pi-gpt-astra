@@ -90,6 +90,7 @@ export interface RenderOptions {
 	shell: string;
 	data: SystemData;
 	portraits: Portraits;
+	raster?: { rows(count: number, available: number): { cols: number; lines: string[] } | undefined };
 	/** Character width of the portrait, or `auto` to pick the largest that fits. */
 	width?: number | 'auto';
 }
@@ -102,11 +103,14 @@ export function renderWelcome(options: RenderOptions): string[] {
 	const side = limit >= 62 && rows >= 20;
 	if (!side) return panel.slice(0, Math.max(3, rows - 1));
 
-	const byRows = 2 * Math.max(8, rows - 6);
+	const hd = options.raster?.rows(panel.length, limit - 48);
+	if (hd) return panel.map((row, i) => hd.lines[i] + "   " + clamp(row, limit - hd.cols - 3));
+
+	const byRows = 2 * Math.min(panel.length, Math.max(8, rows - 6));
 	const byCols = Math.max(16, limit - 50);
 	const maxWidth = options.width === undefined || options.width === 'auto'
 		? Math.min(56, byRows, byCols)
-		: Math.min(56, options.width);
+		: Math.min(56, byRows, byCols, options.width);
 	const size = SIZES.find((s) => s <= maxWidth) ?? 16;
 	const portrait = portraits[String(size)];
 	if (!portrait) return panel;

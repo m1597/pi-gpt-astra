@@ -1,21 +1,23 @@
 # pi-gpt-astra
 
-A pixel-art welcome header for the [Pi coding agent](https://pi.dev): a transparent
+A responsive welcome header for the [Pi coding agent](https://pi.dev): a transparent
 portrait on the left, grouped system information on the right.
 
-![preview](docs/preview.png)
+![Half-block fallback preview](docs/preview.png)
 
 ## What you get
 
-- **Portrait on the left** — drawn with half-block characters (`▀ ▄ █`), so it works
-  in any terminal, including ones that support no image protocol at all.
-  Transparent pixels stay transparent: your terminal background shows through.
-- **Grouped panel on the right** — `MON / SYSTEM`, `STORAGE` and `SESSION`, with
-  Nerd Font icons and the original palette.
-- **Adapts to the window** — the portrait picks the largest frame that fits both the
-  width left over by the panel and the height left over by Pi's editor.
-- **Never breaks the TUI** — if anything fails (no PowerShell, missing assets), Pi's
-  native startup header is kept instead.
+- **HD portrait** in Sixel-capable Windows Terminal. The artwork uses the
+  same indexed colors as the CMD welcome image. Its height follows the
+  system panel (17 rows with a battery and three disks).
+- **Compact fallback** using half-block characters for narrow windows
+  and other terminals. The screenshot above shows the character version.
+- **Grouped system information** with Nerd Font icons and the original palette.
+
+Set `ASTRA_SIXEL=0` for older Windows Terminal versions or hosts that
+filter graphics. Set `ASTRA_SIXEL=1` to enable it in other Sixel terminals.
+If a long startup listing pushes the header off screen, set
+`"quietStartup": "header"` in Pi settings.
 
 ## Requirements
 
@@ -46,6 +48,8 @@ pi remove git:github.com/m1597/pi-gpt-astra
 | File | Role |
 | --- | --- |
 | `src/index.ts` | Extension entry: installs the header on `session_start`, restores on shutdown |
+| `src/sixel.mjs` | Expands intact row placeholders at terminal write time and restores the writer on shutdown |
+| `assets/portrait.idx.gz` | 215 RGB percentage triples followed by 480 × 480 palette indices, zero for transparency |
 | `src/render.ts` | Portrait frames, the grouped panel, width/height fitting |
 | `src/system.ts` | Reads system information through PowerShell, cached for 60 s |
 | `scripts/collect-system-info.ps1` | WMI query, emits one compressed JSON object |
